@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ================================================================= -->
+<!-- CONFIGURACIÓN PRINCIPAL DEL PROYECTO MAVEN - SENA ADSO             -->
+<!-- ================================================================= -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
+    <!-- Versión del modelo de objetos del proyecto Maven -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- PROYECTO PADRE: Hereda la configuración base y versiones de Spring Boot 3.1.5 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.1.5</version>
+        <relativePath/>
+    </parent>
+
+    <!-- METADATOS DEL PROYECTO: Identificación del módulo y versión -->
+    <groupId>com.sena</groupId>
+    <artifactId>controldeinventario</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>controldeinventario</name>
+    <description>Proyecto de Control de Inventario de Productos - SENA ADSO</description>
+
+    <!-- PROPIEDADES GLOBALES: Definición de la versión de Java (JDK 17) -->
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <!-- ================================================================= -->
+    <!-- DEPENDENCIAS Y LIBRERÍAS DEL PROYECTO                            -->
+    <!-- ================================================================= -->
+    <dependencies>
+
+        <!-- Modulo Starter Web: Servidor Tomcat integrado y soporte para APIs REST -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Modulo Starter Data JPA: Persistencia de datos y ORM Hibernate para SQL -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Modulo Starter Validation: Validaciones de datos y anotaciones de entrada -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Conector JDBC oficial para base de datos MySQL -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Modulo Starter Test: Entorno para la ejecución de pruebas unitarias -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!-- ================================================================= -->
+    <!-- PLUGINS DE COMPILACIÓN Y CONSTRUCCIÓN                            -->
+    <!-- ================================================================= -->
+    <build>
+        <plugins>
+            <!-- Plugin oficial de Spring Boot para empaquetar el archivo ejecutable .JAR -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            
+            <!-- Plugin de Maven para procesar y gestionar recursos estáticos -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.1.0</version>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Tienda - Control de Vencimientos</title>
+    
+    <!-- Framework CSS Bootstrap 5 para el diseño responsivo y componentes de interfaz -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Estilos personalizados para las etiquetas (Badges) del estado de vencimiento -->
+    <style>
+        .badge-vencido { background-color: #dc3545; color: white; padding: 6px 10px; border-radius: 4px; font-weight: bold; }
+        .badge-por-vencer { background-color: #ffc107; color: #212529; padding: 6px 10px; border-radius: 4px; font-weight: bold; }
+        .badge-ok { background-color: #198754; color: white; padding: 6px 10px; border-radius: 4px; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-light">
+
+<!-- Encabezado de Navegación Principal -->
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">🛒 Control de Inventario y Vencimiento de Productos - Tienda</span>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+        
+        <!-- SECCIÓN 1: Formulario de Registro de Productos -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white fw-bold">
+                    Registrar Producto
+                </div>
+                <div class="card-body">
+                    <form id="formProducto">
+                        
+                        <!-- Campo: Código de Barras (Opcional) -->
+                        <div class="mb-3">
+                            <label class="form-label">Código de Barras <small class="text-muted">(Opcional)</small></label>
+                            <input type="text" id="codigo" class="form-control" placeholder="Ej: 77012345678 (Opcional)">
+                        </div>
+
+                        <!-- Campo: Nombre del Producto (Requerido) -->
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Producto</label>
+                            <input type="text" id="nombre" class="form-control" placeholder="Ej: Leche Entera 1L" required>
+                        </div>
+                        
+                        <!-- Campo: Categoría del Producto -->
+                        <div class="mb-3">
+                            <label class="form-label">Categoría</label>
+                            <select id="categoria" class="form-select" required>
+                                <option value="" selected disabled>-- Seleccione una categoría --</option>
+                                <option value="Lácteos y Huevos">Lácteos y Huevos</option>
+                                <option value="Abarrotes y Granos">Abarrotes y Granos</option>
+                                <option value="Panadería y Galletas">Panadería y Galletas</option>
+                                <option value="Bebidas y Jugos">Bebidas y Jugos</option>
+                                <option value="Carnes y Embutidos">Carnes y Embutidos</option>
+                                <option value="Enlatados y Conservas">Enlatados y Conservas</option>
+                                <option value="Aseo y Limpieza">Aseo y Limpieza</option>
+                                <option value="Snacks y Dulces">Snacks y Dulces</option>
+                                <option value="Otros">Otros</option>
+                            </select>
+                        </div>
+
+                        <!-- Campo: Precio Unitario -->
+                        <div class="mb-3">
+                            <label class="form-label">Precio ($)</label>
+                            <input type="number" step="0.01" id="precio" class="form-control" placeholder="Ej: 4200" required>
+                        </div>
+
+                        <!-- Campo: Cantidad en Stock -->
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad a Ingresar</label>
+                            <input type="number" id="stock" class="form-control" placeholder="Ej: 20" min="1" required>
+                        </div>
+
+                        <!-- Campo: Fecha de Expiración -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-danger">Fecha de Vencimiento</label>
+                            <input type="date" id="fechaVencimiento" class="form-control" required>
+                        </div>
+
+                        <!-- Botón para Enviar el Formulario -->
+                        <button type="submit" class="btn btn-success w-100">Guardar en Inventario</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: Tabla para Visualización del Inventario -->
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span>Productos Almacenados en MySQL</span>
+                    <button class="btn btn-sm btn-outline-light" onclick="cargarProductos()">🔄 Actualizar</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Vencimiento</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <!-- Contenedor dinámico rellenado con JavaScript -->
+                            <tbody id="tablaProductos">
+                                <!-- Se renderiza dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- LÓGICA JAVASCRIPT: Llama a la API REST (Endpoints de Spring Boot) -->
+<!-- ================================================================= -->
+<script>
+    // Endpoint base de la API REST mapeada en el Controller
+    const API_URL = '/api/productos';
+
+    // Carga la lista inicial de productos una vez renderizado el DOM
+    document.addEventListener('DOMContentLoaded', cargarProductos);
+
+    // Event listener para capturar el envío del formulario (Creación de Producto)
+    document.getElementById('formProducto').addEventListener('submit', async (e) => {
+        e.preventDefault(); // Previene la recarga automática de la página
+        
+        const codigoValor = document.getElementById('codigo').value.trim();
+        
+        // Construcción del objeto JSON con los datos del formulario
+        const producto = {
+            codigo: codigoValor === '' ? 'S/C' : codigoValor, // Asigna 'S/C' si el código está vacío
+            nombre: document.getElementById('nombre').value,
+            categoria: document.getElementById('categoria').value,
+            precio: parseFloat(document.getElementById('precio').value),
+            stock: parseInt(document.getElementById('stock').value),
+            fechaVencimiento: document.getElementById('fechaVencimiento').value
+        };
+
+        // Petición HTTP POST enviada al backend para guardar el registro
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(producto)
+        });
+
+        // Verificación del estado de la respuesta
+        if (res.ok) {
+            document.getElementById('formProducto').reset(); // Limpia los campos
+            cargarProductos(); // Refresca la tabla dinámicamente
+        } else {
+            alert('Error al guardar el producto.');
+        }
+    });
+
+    // Función asíncrona para consultar la lista de productos desde MySQL (GET)
+    async function cargarProductos() {
+        const res = await fetch(API_URL);
+        const productos = await res.json();
+        const tbody = document.getElementById('tablaProductos');
+        tbody.innerHTML = ''; // Limpia las filas previas
+
+        // Fecha actual del sistema a medianoche para calcular diferencias precisas
+        const hoy = new Date();
+        hoy.setHours(0,0,0,0);
+
+        // Iteración sobre cada producto recibido de la API
+        productos.forEach(p => {
+            // Conversión de la cadena 'YYYY-MM-DD' a objeto Date de JavaScript
+            const partes = p.fechaVencimiento.split('-');
+            const fechaVenc = new Date(partes[0], partes[1] - 1, partes[2]);
+            
+            // Cálculo del número de días faltantes para la expiración
+            const milisegundosPorDia = 1000 * 60 * 60 * 24;
+            const diasDiferencia = Math.ceil((fechaVenc - hoy) / milisegundosPorDia);
+
+            // Determina la etiqueta semántica de alerta según los días restantes
+            let estadoBadge = '<span class="badge badge-ok">Al día</span>';
+            if (diasDiferencia < 0) {
+                estadoBadge = '<span class="badge badge-vencido">⚠️ Vencido</span>';
+            } else if (diasDiferencia <= 15) {
+                estadoBadge = `<span class="badge badge-por-vencer">⏳ Vence en ${diasDiferencia} días</span>`;
+            }
+
+            // Inserción de la fila HTML en el cuerpo de la tabla
+            tbody.innerHTML += `
+                <tr>
+                    <td><span class="text-muted">${p.codigo || 'S/C'}</span></td>
+                    <td><strong>${p.nombre}</strong></td>
+                    <td><span class="badge bg-secondary">${p.categoria || '-'}</span></td>
+                    <td>$${p.precio}</td>
+                    <td><strong>${p.stock}</strong></td>
+                    <td>${p.fechaVencimiento}</td>
+                    <td>${estadoBadge}</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="eliminarProducto(${p.id})">Eliminar</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    // Función asíncrona para eliminar un registro por su ID (DELETE)
+    async function eliminarProducto(id) {
+        if (confirm('¿Desea eliminar este producto del inventario?')) {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            cargarProductos(); // Refresca el inventario
+        }
+    }
+</script>
+</body>
+</html>
